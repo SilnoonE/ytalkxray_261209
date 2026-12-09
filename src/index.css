@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
+      "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --bg-page: #f3efe6;
+    --bg-card: #ffffff;
+    --bg-subtle: #ebe5d8;
+    --border-ink: #1c1917;
+    --border-soft: #292524;
+    --text-main: #1c1917;
+    --text-muted: #57534e;
+    color-scheme: light;
+  }
+
+  html.dark {
+    --bg-page: #141311;
+    --bg-card: #1e1d19;
+    --bg-subtle: #282621;
+    --border-ink: #4a463d;
+    --border-soft: #3a3730;
+    --text-main: #f3efe6;
+    --text-muted: #a39d92;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.font-num {
+  font-family: "Space Grotesk", "Pretendard Variable", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-warm {
+  font-family: "Gowun Dodum", "Pretendard Variable", sans-serif;
+}
+
+/* Crisp Neo-Editorial Stationery Card: bold ink border & tactile paper shadow in Day Mode */
+.paper-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid #292524;
+  box-shadow: 4px 4px 0px rgba(28, 25, 23, 0.14);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+html.dark .paper-card {
+  border: 1.5px solid #3a3730;
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.72);
+}
+
+/* Hero / signature tactile card with bold offset ink shadow */
+.paper-card-bold {
+  background-color: var(--bg-card);
+  border: 2px solid #1c1917;
+  box-shadow: 6px 6px 0px #1c1917;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 180ms ease;
+}
+
+html.dark .paper-card-bold {
+  border: 1.5px solid #4d483e;
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.65);
+}
+
+.paper-card-interactive {
+  border: 1.5px solid #1c1917;
+  box-shadow: 3px 3px 0px #1c1917;
+}
+
+.paper-card-interactive:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5px 5px 0px #1c1917;
+}
+
+.paper-card-interactive:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px #1c1917;
+}
+
+html.dark .paper-card-interactive {
+  border: 1.5px solid #4a463d;
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.55);
+}
+
+html.dark .paper-card-interactive:hover {
+  border-color: #fee500;
+  box-shadow: 4px 4px 0px rgba(254, 229, 0, 0.3);
+}
+
+/* Notebook dot paper texture */
+.paper-dots {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.15) 1.15px, transparent 1.15px);
+  background-size: 22px 22px;
+}
+
+html.dark .paper-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: #bfb6a5;
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3a3731;
+}
