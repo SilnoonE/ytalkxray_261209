@@ -22,24 +22,25 @@
 
 ---
 
+## 주요 화면 미리보기
+
+| ☀️ 낮 모드 (종이 · 다이어리 테마) | 🌙 밤 모드 (웜 차콜 다크모드) |
+| :---: | :---: |
+| ![낮 모드 메인 화면](./docs/images/01_landing_day.png) | ![밤 모드 메인 화면](./docs/images/02_landing_night.png) |
+
+| 📈 답장 속도 추이 & 식은 시점 탐지 | 🎨 1080×1920 공유 카드 스튜디오 |
+| :---: | :---: |
+| ![답장 온도 변화 대시보드](./docs/images/03_dashboard_cooling.png) | ![스토리 카드 스튜디오](./docs/images/04_story_studio.png) |
+
+---
+
 ## 아키텍처 개요
 
-```text
-[사용자 기기 브라우저 (100% 로컬 메모리)]
-  .txt / .csv 파일 선택 (FileReader API)
-        │
-        ▼
-  Parser (PC · 모바일 · Mac 통합 파싱) ──▶ ChatMessage[]
-        │
-        ▼
-  Analyzer (단일 루프 O(N) 통계 · 변곡점 · 점수 · 칭호) ──▶ ChatAnalysis
-        │
-        ├──▶ Dashboard (Recharts 차트 · 7×24 히트맵 · 1:1 / 단톡방 뷰)
-        └──▶ Story Card Studio (HTML5 Canvas 2D 1080×1920 PNG 출력)
+![YTalkXray 시스템 아키텍처](./docs/images/architecture.png)
 
-[정적 호스팅 (Vercel CDN)]
-  HTML / CSS / JS 정적 번들만 전달 · 백엔드/DB 서버비 0원
-```
+- **정적 배포 계층 (서버비 0원)**: `Gabia DNS(ytalkxray.kr)` → `Vercel Static CDN(Let's Encrypt HTTPS)`으로 Vite 정적 번들(`HTML/CSS/JS`)만 최초 1회 전달하며, 백엔드 API 서버와 DB를 두지 않습니다.
+- **로컬 분석 파이프라인 (RAM 내부 처리)**: `FileReader`로 파일을 읽은 뒤 멀티 포맷 파서(PC·모바일·Mac + EUC-KR 자동 복구)와 단일 루프 `O(N)` 분석 엔진을 거쳐 `ChatAnalysis` 객체를 생성합니다.
+- **시각화 및 공유 계층**: `Recharts` 기반 인터랙티브 대시보드와 `HTML5 Canvas 2D` 기반 1080×1920/1080×1080 PNG 카드 렌더러(원클릭 이름 익명화 포함)로 결과를 즉시 출력합니다.
 
 ---
 
