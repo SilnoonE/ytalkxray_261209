@@ -76,3 +76,4 @@
 
 - 📘 **전체 제작 과정 (아이디어 발굴 → 개발 → 배포 트러블슈팅)**: [docs/BUILD_PROCESS.md](./docs/BUILD_PROCESS.md)
 - 📝 **2026-12-09 업데이트 로그 (SSL 개통 · AdSense · 낮/밤 UI 리뉴얼)**: [docs/CHANGELOG_2026-12-09.md](./docs/CHANGELOG_2026-12-09.md)
+- 📄 **기술 스택 적재적소 완벽 정리 (A4 8p PDF)**: [docs/YTalkXray_기술스택_적재적소_완벽정리.pdf](./docs/YTalkXray_기술스택_적재적소_완벽정리.pdf)
