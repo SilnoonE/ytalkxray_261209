@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Monitor, Smartphone, X, Laptop, ShieldCheck } from 'lucide-react';
+import { Monitor, PlayCircle, Smartphone, X, Laptop, ShieldCheck } from 'lucide-react';
+import { HowToVideoPlayer } from './HowToVideoPlayer';
 
 interface ExportGuideModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-type PlatformTab = 'mobile' | 'windows' | 'mac';
+type PlatformTab = 'video' | 'mobile' | 'windows' | 'mac';
 
 const STEPS: Record<
-  PlatformTab,
+  Exclude<PlatformTab, 'video'>,
   {
     label: string;
     steps: Array<{ title: string; desc: string }>;
@@ -73,11 +74,11 @@ const STEPS: Record<
 };
 
 export function ExportGuideModal({ open, onClose }: ExportGuideModalProps) {
-  const [tab, setTab] = useState<PlatformTab>('mobile');
+  const [tab, setTab] = useState<PlatformTab>('video');
 
   if (!open) return null;
 
-  const current = STEPS[tab];
+  const current = tab === 'video' ? STEPS.mobile : STEPS[tab];
 
   return (
     <div
@@ -85,7 +86,7 @@ export function ExportGuideModal({ open, onClose }: ExportGuideModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-[#E7E1D5] bg-[#FAF8F4] p-6 shadow-2xl dark:border-[#333029] dark:bg-[#1C1B18]"
+        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-[#1C1917] bg-[#FAF8F4] p-6 shadow-2xl dark:border-[#333029] dark:bg-[#1C1B18]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -106,49 +107,59 @@ export function ExportGuideModal({ open, onClose }: ExportGuideModalProps) {
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-1.5 rounded-2xl bg-[#EFECE4] p-1.5 dark:bg-[#262420]">
+        <div className="mt-5 grid grid-cols-4 gap-1.5 rounded-2xl bg-[#EFECE4] p-1.5 dark:bg-[#262420]">
           {(
             [
+              { id: 'video', label: '30초 영상', Icon: PlayCircle },
               { id: 'mobile', label: '모바일', Icon: Smartphone },
-              { id: 'windows', label: '윈도우 PC', Icon: Monitor },
+              { id: 'windows', label: '윈도우', Icon: Monitor },
               { id: 'mac', label: '맥(Mac)', Icon: Laptop },
             ] as const
           ).map(({ id, label, Icon }) => (
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition sm:text-sm ${
+              className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition sm:gap-1.5 sm:text-xs ${
                 tab === id
                   ? 'bg-[#1C1917] text-[#FAF8F4] dark:bg-[#FEE500] dark:text-[#1C1917]'
                   : 'text-[#6B655C] hover:text-[#1C1917] dark:text-[#A39D92] dark:hover:text-white'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>{label}</span>
             </button>
           ))}
         </div>
 
-        <div className="mt-5 space-y-2.5">
-          {current.steps.map((s, idx) => (
-            <div
-              key={s.title}
-              className="flex gap-3.5 rounded-2xl border border-[#E7E1D5] bg-white p-4 dark:border-[#2F2D27] dark:bg-[#23211D]"
-            >
-              <div className="font-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FEE500] text-sm font-bold text-[#1C1917]">
-                {idx + 1}
+        {tab === 'video' ? (
+          <div className="mt-5 space-y-3">
+            <HowToVideoPlayer compact />
+            <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A39D92]">
+              카톡 대화방 <strong>메뉴(≡) → 설정 → 대화 내용 내보내기</strong>로 저장한 <code>.txt</code> 또는 <code>.csv</code> 파일을 그대로 끌어다 놓으면 1초 만에 분석됩니다.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-2.5">
+            {current.steps.map((s, idx) => (
+              <div
+                key={s.title}
+                className="flex gap-3.5 rounded-2xl border border-[#E7E1D5] bg-white p-4 dark:border-[#2F2D27] dark:bg-[#23211D]"
+              >
+                <div className="font-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FEE500] text-sm font-bold text-[#1C1917]">
+                  {idx + 1}
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#1C1917] dark:text-[#F3EFE6]">
+                    {s.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#A39D92]">
+                    {s.desc}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-[#1C1917] dark:text-[#F3EFE6]">
-                  {s.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#A39D92]">
-                  {s.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-950/40 dark:text-emerald-200">
           <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">

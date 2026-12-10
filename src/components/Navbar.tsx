@@ -1,4 +1,4 @@
-import { BookOpen, Moon, RotateCcw, Sun } from 'lucide-react';
+import { BookOpen, Moon, RotateCcw, Share2, Sun } from 'lucide-react';
 
 interface NavbarProps {
   hasData: boolean;
@@ -6,6 +6,7 @@ interface NavbarProps {
   onToggleTheme: () => void;
   onReset: () => void;
   onOpenGuide: () => void;
+  onOpenShare: () => void;
 }
 
 export function Navbar({
@@ -14,6 +15,7 @@ export function Navbar({
   onToggleTheme,
   onReset,
   onOpenGuide,
+  onOpenShare,
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[#1C1917] bg-[#F3EFE6]/95 backdrop-blur-md transition-colors dark:border-[#2E2C26] dark:bg-[#141311]/95">
@@ -48,7 +50,19 @@ export function Navbar({
           </div>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Prominent Homepage Share CTA */}
+          <button
+            onClick={onOpenShare}
+            className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#1C1917] bg-[#FEE500] px-3 py-1.5 text-xs font-extrabold text-[#1C1917] shadow-[2px_2px_0px_#1C1917] transition hover:-translate-y-0.5 hover:bg-[#ffea2b] dark:border-[#FEE500]/60 dark:shadow-none"
+            aria-label="톡스레이 홈페이지 공유하기"
+            title="친구·단톡방에 홈페이지 공유하기"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">홈페이지 공유</span>
+            <span className="sm:hidden">공유</span>
+          </button>
+
           {/* Day / Night Mode Toggle */}
           <button
             onClick={onToggleTheme}

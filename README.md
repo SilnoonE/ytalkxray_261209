@@ -61,12 +61,12 @@
 본 저장소는 서비스의 **제작 과정, 아키텍처 설계, 데이터 모델(TypeScript 인터페이스), 디자인 시스템, 공용 UI 컴포넌트(전체 코드의 약 30%)**를 포트폴리오 및 기록 목적으로 공개합니다.
 
 - **공개 (`Public`)**:
-  - 전체 제작 기록 및 일자별 수정 로그 ([docs/BUILD_PROCESS.md](./docs/BUILD_PROCESS.md), [docs/CHANGELOG_2026-12-09.md](./docs/CHANGELOG_2026-12-09.md))
+  - 전체 제작 기록 및 일자별 수정 로그 ([docs/BUILD_PROCESS.md](./docs/BUILD_PROCESS.md), [docs/CHANGELOG_2026-12-09.md](./docs/CHANGELOG_2026-12-09.md), [docs/CHANGELOG_2026-12-11.md](./docs/CHANGELOG_2026-12-11.md))
   - 데이터 모델 설계도 ([src/types/chat.ts](./src/types/chat.ts))
-  - 포맷·익명화 유틸 ([src/lib/formatters.ts](./src/lib/formatters.ts))
+  - 포맷·익명화·공유 요약 유틸 ([formatters.ts](./src/lib/formatters.ts), [shareSummary.ts](./src/lib/shareSummary.ts), [kakaoShare.ts](./src/lib/kakaoShare.ts), [analytics.ts](./src/lib/analytics.ts))
   - 낮/밤 모드 네오-에디토리얼 스타일 시스템 ([src/index.css](./src/index.css))
-  - 공용 UI 컴포넌트 ([Navbar.tsx](./src/components/Navbar.tsx), [ExportGuideModal.tsx](./src/components/ExportGuideModal.tsx), [LegalModal.tsx](./src/components/LegalModal.tsx))
-  - 빌드/배포 설정 (`package.json`, `vite.config.ts`, `tsconfig.json`, `vercel.json`)
+  - 공용 UI 컴포넌트 ([Navbar.tsx](./src/components/Navbar.tsx), [ShareModal.tsx](./src/components/ShareModal.tsx), [HowToVideoPlayer.tsx](./src/components/HowToVideoPlayer.tsx), [MakerAppsSection.tsx](./src/components/MakerAppsSection.tsx), [ExportGuideModal.tsx](./src/components/ExportGuideModal.tsx), [LegalModal.tsx](./src/components/LegalModal.tsx))
+  - 빌드/배포 설정 (`package.json`, `vite.config.ts`, `tsconfig.json`, `vercel.json`, `public/og-image.png`)
 - **비공개 (`Private`)**:
   - 핵심 분석 알고리즘 (`analyzer.ts`), 멀티 포맷 정규식 파서 (`parser.ts`), Canvas 카드 렌더러 (`storyCardRenderer.ts`), 메인 대시보드 및 광고/수익화 설정 파일
 
@@ -76,4 +76,5 @@
 
 - 📘 **전체 제작 과정 (아이디어 발굴 → 개발 → 배포 트러블슈팅)**: [docs/BUILD_PROCESS.md](./docs/BUILD_PROCESS.md)
 - 📝 **2026-12-09 업데이트 로그 (SSL 개통 · AdSense · 낮/밤 UI 리뉴얼)**: [docs/CHANGELOG_2026-12-09.md](./docs/CHANGELOG_2026-12-09.md)
+- 📝 **2026-12-11 업데이트 로그 (공유 강화 · 30초 사용법 영상 · Analytics/GA4 · 구글/네이버 SEO · 교차 홍보)**: [docs/CHANGELOG_2026-12-11.md](./docs/CHANGELOG_2026-12-11.md)
 - 📄 **기술 스택 적재적소 완벽 정리 (A4 8p PDF)**: [docs/YTalkXray_기술스택_적재적소_완벽정리.pdf](./docs/YTalkXray_기술스택_적재적소_완벽정리.pdf)
