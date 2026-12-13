@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Link2, Share2, ShieldCheck, X } from 'lucide-react';
-import type { ChatAnalysis } from '../types/chat';
+import type { ChatAnalysis, Language } from '../types/chat';
 import {
   SITE_URL,
   shareViaKakaoOrFallback,
@@ -19,6 +19,7 @@ interface ShareModalProps {
   analysis?: ChatAnalysis | null;
   anonymize?: boolean;
   initialTab?: 'site' | 'result';
+  lang?: Language;
 }
 
 export function ShareModal({
@@ -27,7 +28,9 @@ export function ShareModal({
   analysis = null,
   anonymize = false,
   initialTab = 'site',
+  lang = 'ko',
 }: ShareModalProps) {
+  const isEn = lang === 'en';
   const [tab, setTab] = useState<'site' | 'result'>(
     analysis && initialTab === 'result' ? 'result' : 'site'
   );
@@ -37,12 +40,12 @@ export function ShareModal({
 
   const activeTab: 'site' | 'result' = analysis ? tab : 'site';
   const resultSummaryText = analysis
-    ? buildShareSummaryText(analysis, anonymize)
+    ? buildShareSummaryText(analysis, anonymize, lang)
     : '';
   const kakaoPayload =
     activeTab === 'result' && analysis
-      ? buildKakaoResultPayload(analysis, anonymize)
-      : buildKakaoSitePayload();
+      ? buildKakaoResultPayload(analysis, anonymize, lang)
+      : buildKakaoSitePayload(lang);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -65,28 +68,40 @@ export function ShareModal({
       }
       flash(successMsg);
     } catch {
-      flash('복사에 실패했어요. 주소창에서 직접 복사해 주세요.');
+      flash(
+        isEn
+          ? 'Could not copy automatically. Please copy the URL from your address bar.'
+          : '복사에 실패했어요. 주소창에서 직접 복사해 주세요.'
+      );
     }
   };
 
   const handleKakaoShare = async () => {
-    trackEvent('share_action', { tab: activeTab, channel: 'kakao' });
+    trackEvent('share_action', { tab: activeTab, channel: 'kakao', lang });
     const outcome = await shareViaKakaoOrFallback(kakaoPayload);
     if (outcome === 'kakao') {
-      flash('카카오톡 공유 창을 열었어요!');
+      flash(isEn ? 'Opened KakaoTalk share window!' : '카카오톡 공유 창을 열었어요!');
     } else if (outcome === 'native') {
-      flash('공유 시트를 열었어요! 카카오톡을 선택해 보내보세요.');
+      flash(
+        isEn
+          ? 'Opened share sheet! Pick any chat app to send.'
+          : '공유 시트를 열었어요! 카카오톡을 선택해 보내보세요.'
+      );
     } else if (outcome === 'copied') {
-      flash('공유 문구와 링크를 복사했어요! 카톡방에 바로 붙여넣으세요.');
+      flash(
+        isEn
+          ? 'Copied share text & link! Paste it in any chat.'
+          : '공유 문구와 링크를 복사했어요! 카톡방에 바로 붙여넣으세요.'
+      );
     }
   };
 
   const handleNativeShare = async () => {
-    trackEvent('share_action', { tab: activeTab, channel: 'native' });
+    trackEvent('share_action', { tab: activeTab, channel: 'native', lang });
     const text =
       activeTab === 'result' && analysis
         ? resultSummaryText
-        : buildSiteShareCopyText();
+        : buildSiteShareCopyText(lang);
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
@@ -94,17 +109,22 @@ export function ShareModal({
           text,
           url: SITE_URL,
         });
-        flash('공유 창을 열었어요!');
+        flash(isEn ? 'Opened share sheet!' : '공유 창을 열었어요!');
         return;
       } catch {
         return;
       }
     }
-    await copyText(text, '공유 문구와 링크를 클립보드에 복사했어요!');
+    await copyText(
+      text,
+      isEn
+        ? 'Copied share text & link to clipboard!'
+        : '공유 문구와 링크를 클립보드에 복사했어요!'
+    );
   };
 
   const openSocial = (platform: 'x' | 'threads') => {
-    trackEvent('share_action', { tab: activeTab, channel: platform });
+    trackEvent('share_action', { tab: activeTab, channel: platform, lang });
     const shareText =
       activeTab === 'result' && analysis
         ? `${kakaoPayload.title}\n${kakaoPayload.description}\n${SITE_URL}`
@@ -129,18 +149,24 @@ export function ShareModal({
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#FEE500] px-2.5 py-0.5 text-xs font-extrabold text-[#1C1917]">
               <Share2 className="h-3 w-3" />
-              <span>친구 · 단톡방에 공유하기</span>
+              <span>
+                {isEn ? 'Share with Friends & Group Chats' : '친구 · 단톡방에 공유하기'}
+              </span>
             </span>
             <h2 className="mt-2 text-xl font-black text-[#1C1917] dark:text-[#F3EFE6]">
               {activeTab === 'result'
-                ? '분석 결과 요약 공유'
+                ? isEn
+                  ? 'Share Analysis Summary'
+                  : '분석 결과 요약 공유'
+                : isEn
+                ? 'Share Talk X-Ray'
                 : '톡스레이 홈페이지 공유'}
             </h2>
           </div>
           <button
             onClick={onClose}
             className="rounded-xl p-2 text-[#78716C] transition hover:bg-black/5 hover:text-[#1C1917] dark:hover:bg-white/10 dark:hover:text-white"
-            aria-label="닫기"
+            aria-label={isEn ? 'Close' : '닫기'}
           >
             <X className="h-5 w-5" />
           </button>
@@ -156,7 +182,7 @@ export function ShareModal({
                   : 'text-[#6B655C] hover:text-[#1C1917] dark:text-[#A39D92]'
               }`}
             >
-              📊 내 분석 결과 정보
+              {isEn ? '📊 My Results' : '📊 내 분석 결과 정보'}
             </button>
             <button
               onClick={() => setTab('site')}
@@ -166,15 +192,17 @@ export function ShareModal({
                   : 'text-[#6B655C] hover:text-[#1C1917] dark:text-[#A39D92]'
               }`}
             >
-              🌐 홈페이지 주소 추천
+              {isEn ? '🌐 Site Link' : '🌐 홈페이지 주소 추천'}
             </button>
           </div>
         )}
 
-        {/* KakaoTalk Custom Feed Card Preview */}
+        {/* Share Card Preview */}
         <div className="mt-4 overflow-hidden rounded-2xl border-2 border-[#1C1917] bg-white shadow-[4px_4px_0px_rgba(28,25,23,0.12)] dark:border-[#3A3730] dark:bg-[#23211D]">
           <div className="flex items-center justify-between border-b border-[#EFECE4] bg-[#FEE500]/30 px-4 py-2 text-[11px] font-extrabold text-[#57534E] dark:border-[#2F2D27] dark:bg-[#FEE500]/10 dark:text-[#D6D1C7]">
-            <span>💬 카카오톡 공유 카드 미리보기</span>
+            <span>
+              {isEn ? '💬 Share Card Preview' : '💬 카카오톡 공유 카드 미리보기'}
+            </span>
             <span className="font-num text-[#78716C] dark:text-[#9A9489]">
               ytalkxray.kr
             </span>
@@ -192,14 +220,24 @@ export function ShareModal({
           </div>
         </div>
 
-        {/* Result Text Preview Box (when sharing analysis info) */}
+        {/* Result Text Preview Box */}
         {activeTab === 'result' && analysis && (
           <div className="mt-3.5">
             <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[#57534E] dark:text-[#A39D92]">
-              <span>카톡방 붙여넣기용 요약 텍스트</span>
+              <span>
+                {isEn
+                  ? 'Ready-to-paste text summary'
+                  : '카톡방 붙여넣기용 요약 텍스트'}
+              </span>
               <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                {anonymize ? '이름 익명화 적용됨' : '대화 원문 미포함'}
+                {anonymize
+                  ? isEn
+                    ? 'Names masked'
+                    : '이름 익명화 적용됨'
+                  : isEn
+                  ? 'No raw chat included'
+                  : '대화 원문 미포함'}
               </span>
             </div>
             <pre className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#E2DACB] bg-white p-3.5 font-sans text-xs leading-relaxed text-[#1C1917] dark:border-[#333029] dark:bg-[#161512] dark:text-[#E7E2D8]">
@@ -208,50 +246,68 @@ export function ShareModal({
           </div>
         )}
 
-        {/* Primary KakaoTalk Custom Share Button */}
-        <button
-          onClick={handleKakaoShare}
-          className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#1C1917] bg-[#FEE500] px-5 py-3.5 text-sm font-black text-[#191919] shadow-[4px_4px_0px_#1C1917] transition hover:-translate-y-0.5 hover:bg-[#ffea2b] active:translate-y-0.5"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
-            <path d="M12 3C6.48 3 2 6.58 2 11c0 2.84 1.87 5.33 4.68 6.75l-1 3.69c-.08.3.26.54.52.37l4.31-2.85c.49.06.99.09 1.49.09 5.52 0 10-3.58 10-8S17.52 3 12 3z" />
-          </svg>
-          <span>
-            {activeTab === 'result'
-              ? '카카오톡으로 결과 카드 보내기'
-              : '카카오톡으로 친구에게 보내기'}
-          </span>
-        </button>
+        {/* Primary Share CTA */}
+        {isEn ? (
+          <button
+            onClick={handleNativeShare}
+            className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#1C1917] bg-[#FEE500] px-5 py-3.5 text-sm font-black text-[#191919] shadow-[4px_4px_0px_#1C1917] transition hover:-translate-y-0.5 hover:bg-[#ffea2b] active:translate-y-0.5"
+          >
+            <Share2 className="h-4.5 w-4.5 shrink-0" />
+            <span>
+              {activeTab === 'result'
+                ? 'Share Result Summary'
+                : 'Share Talk X-Ray Link'}
+            </span>
+          </button>
+        ) : (
+          <button
+            onClick={handleKakaoShare}
+            className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#1C1917] bg-[#FEE500] px-5 py-3.5 text-sm font-black text-[#191919] shadow-[4px_4px_0px_#1C1917] transition hover:-translate-y-0.5 hover:bg-[#ffea2b] active:translate-y-0.5"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
+              <path d="M12 3C6.48 3 2 6.58 2 11c0 2.84 1.87 5.33 4.68 6.75l-1 3.69c-.08.3.26.54.52.37l4.31-2.85c.49.06.99.09 1.49.09 5.52 0 10-3.58 10-8S17.52 3 12 3z" />
+            </svg>
+            <span>
+              {activeTab === 'result'
+                ? '카카오톡으로 결과 카드 보내기'
+                : '카카오톡으로 친구에게 보내기'}
+            </span>
+          </button>
+        )}
 
-        {/* Secondary Copy & Native Share Actions */}
+        {/* Secondary Copy Actions */}
         <div className="mt-3 grid grid-cols-2 gap-2.5">
           {activeTab === 'result' && analysis ? (
             <button
               onClick={() => {
-                trackEvent('share_action', { tab: 'result', channel: 'copy_text' });
+                trackEvent('share_action', { tab: 'result', channel: 'copy_text', lang });
                 copyText(
                   resultSummaryText,
-                  '결과 요약 텍스트를 복사했어요! 카톡방에 붙여넣으세요.'
+                  isEn
+                    ? 'Copied summary! Paste it in WhatsApp, iMessage, or group chat.'
+                    : '결과 요약 텍스트를 복사했어요! 카톡방에 붙여넣으세요.'
                 );
               }}
               className="flex items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-[#1C1917] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#1C1917] shadow-[2px_2px_0px_#1C1917] transition hover:bg-[#FFF9DB] dark:border-[#4A463D] dark:bg-[#25231E] dark:text-[#F3EFE6] dark:shadow-none"
             >
               <Copy className="h-4 w-4 text-[#B45309] dark:text-[#FEE500]" />
-              <span>결과 텍스트 복사</span>
+              <span>{isEn ? 'Copy Summary' : '결과 텍스트 복사'}</span>
             </button>
           ) : (
             <button
               onClick={() => {
-                trackEvent('share_action', { tab: 'site', channel: 'copy_url' });
+                trackEvent('share_action', { tab: 'site', channel: 'copy_url', lang });
                 copyText(
                   SITE_URL,
-                  '홈페이지 주소(ytalkxray.kr)를 복사했어요!'
+                  isEn
+                    ? 'Copied site URL (ytalkxray.kr)!'
+                    : '홈페이지 주소(ytalkxray.kr)를 복사했어요!'
                 );
               }}
               className="flex items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-[#1C1917] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#1C1917] shadow-[2px_2px_0px_#1C1917] transition hover:bg-[#FFF9DB] dark:border-[#4A463D] dark:bg-[#25231E] dark:text-[#F3EFE6] dark:shadow-none"
             >
               <Link2 className="h-4 w-4 text-[#B45309] dark:text-[#FEE500]" />
-              <span>주소만 복사</span>
+              <span>{isEn ? 'Copy URL' : '주소만 복사'}</span>
             </button>
           )}
 
@@ -260,13 +316,18 @@ export function ShareModal({
               trackEvent('share_action', {
                 tab: activeTab,
                 channel: activeTab === 'result' ? 'copy_url' : 'copy_text',
+                lang,
               });
               copyText(
                 activeTab === 'result' && analysis
                   ? SITE_URL
-                  : buildSiteShareCopyText(),
+                  : buildSiteShareCopyText(lang),
                 activeTab === 'result'
-                  ? '홈페이지 주소(ytalkxray.kr)를 복사했어요!'
+                  ? isEn
+                    ? 'Copied site URL (ytalkxray.kr)!'
+                    : '홈페이지 주소(ytalkxray.kr)를 복사했어요!'
+                  : isEn
+                  ? 'Copied invite message & link!'
                   : '추천 멘트와 링크를 복사했어요!'
               );
             }}
@@ -274,7 +335,13 @@ export function ShareModal({
           >
             <Copy className="h-4 w-4 text-sky-600 dark:text-[#22D3EE]" />
             <span>
-              {activeTab === 'result' ? '사이트 링크 복사' : '멘트 + 링크 복사'}
+              {activeTab === 'result'
+                ? isEn
+                  ? 'Copy Site URL'
+                  : '사이트 링크 복사'
+                : isEn
+                ? 'Copy Pitch + Link'
+                : '멘트 + 링크 복사'}
             </span>
           </button>
         </div>
@@ -282,25 +349,25 @@ export function ShareModal({
         {/* Social + Native Row */}
         <div className="mt-2.5 grid grid-cols-3 gap-2">
           <button
-            onClick={handleNativeShare}
+            onClick={isEn ? handleKakaoShare : handleNativeShare}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DACB] bg-[#F3EFE6] py-2 text-xs font-bold text-[#44403C] transition hover:border-[#1C1917] dark:border-[#36332C] dark:bg-[#25231E] dark:text-[#D6D1C7]"
           >
             <Share2 className="h-3.5 w-3.5" />
-            <span>더보기 공유</span>
+            <span>{isEn ? 'KakaoTalk' : '더보기 공유'}</span>
           </button>
           <button
             onClick={() => openSocial('x')}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DACB] bg-[#F3EFE6] py-2 text-xs font-bold text-[#44403C] transition hover:border-[#1C1917] dark:border-[#36332C] dark:bg-[#25231E] dark:text-[#D6D1C7]"
           >
             <span>𝕏</span>
-            <span>X 공유</span>
+            <span>{isEn ? 'Share on X' : 'X 공유'}</span>
           </button>
           <button
             onClick={() => openSocial('threads')}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DACB] bg-[#F3EFE6] py-2 text-xs font-bold text-[#44403C] transition hover:border-[#1C1917] dark:border-[#36332C] dark:bg-[#25231E] dark:text-[#D6D1C7]"
           >
             <span>@</span>
-            <span>스레드</span>
+            <span>{isEn ? 'Threads' : '스레드'}</span>
           </button>
         </div>
 

@@ -1,9 +1,16 @@
+export type Language = 'ko' | 'en';
+
 export type ExportFormat =
   | 'pc-win'
   | 'mobile-kr'
   | 'mobile-dot'
   | 'mobile-en'
   | 'mac-csv'
+  | 'whatsapp-ios'
+  | 'whatsapp-android'
+  | 'telegram-json'
+  | 'line-txt'
+  | 'instagram-json'
   | 'unknown';
 
 export type DateRangeFilter = 'all' | '30d' | '90d' | '180d' | '365d';
@@ -99,6 +106,28 @@ export interface FunFact {
   sub: string;
 }
 
+export interface ReplySpeedBucket {
+  id: 'instant' | 'fast' | 'normal' | 'slow' | 'late';
+  count: number;
+  percent: number;
+}
+
+export interface SessionSummary {
+  totalSessions: number;
+  avgMessagesPerSession: number;
+  longestSessionMessages: number;
+  longestSessionDate: string;
+  longestSessionDurationMin: number;
+}
+
+export interface WeekdayWeekendStats {
+  weekdayAvgPerDay: number;
+  weekendAvgPerDay: number;
+  weekdayPercent: number;
+  weekendPercent: number;
+  style: 'weekday' | 'weekend' | 'balanced';
+}
+
 export interface ChatAnalysis {
   mode: '1on1' | 'group';
   totalMessages: number;
@@ -135,6 +164,13 @@ export interface ChatAnalysis {
   topWords: WordStat[];
   cooling: CoolingInsight;
   funFacts: FunFact[];
+  replyDistribution: ReplySpeedBucket[];
+  sessions: SessionSummary;
+  weekdayVsWeekend: WeekdayWeekendStats;
+  sleepGapsExcluded: number;
+  overallMedianReplySec: number | null;
+  overallAvgReplySec: number | null;
+  totalRepliesMeasured: number;
 }
 
 export type StoryThemeId = 'neon' | 'kakao' | 'love' | 'paper';
