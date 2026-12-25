@@ -174,5 +174,5 @@ export interface ChatAnalysis {
 }
 
 export type StoryThemeId = 'neon' | 'kakao' | 'love' | 'paper';
-export type StoryCardTemplate = 'summary' | 'cooling' | 'ranking' | 'words';
+export type StoryCardTemplate = 'summary' | 'cooling' | 'ranking' | 'words' | 'persona';
 export type StoryAspectRatio = 'story' | 'square';

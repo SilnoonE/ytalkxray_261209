@@ -3,13 +3,22 @@ import type { ExportFormat, Language } from '../types/chat';
 export function detectInitialLang(): Language {
   if (typeof window === 'undefined') return 'ko';
   try {
+    const params = new URLSearchParams(window.location.search);
+    const qLang = params.get('lang');
+    if (qLang === 'en' || qLang === 'ko') return qLang;
+  } catch {
+    // ignore URL parse errors
+  }
+  try {
     const saved = localStorage.getItem('talkxray-lang');
     if (saved === 'ko' || saved === 'en') return saved;
   } catch {
-    // ignore
+    // ignore storage errors
   }
-  const nav = (typeof navigator !== 'undefined' ? navigator.language : 'ko') || 'ko';
-  return nav.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  // Keep Korean ('ko') as default on root URL so Korean crawlers (Googlebot en-US)
+  // always index Korean keywords ("톡스레이", "카톡 대화 분석").
+  // English visitors can use ?lang=en or the top-bar KO/EN switcher.
+  return 'ko';
 }
 
 export function getFormatDisplayName(fmt: ExportFormat, lang: Language): string {
